@@ -149,6 +149,14 @@ class BrowserSidebar(QFrame):
         )
         self.layout_2.addWidget(self.btn_new_chat)
 
+        self.btn_incognito = BrowserSidebarButton(
+            "btn_incognito",
+            self.settings_buttons_layout,
+        )
+        self.btn_incognito.setCheckable(True)
+        self.btn_incognito.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.layout_2.addWidget(self.btn_incognito)
+
         self.btn_whatsapp_lock = BrowserSidebarButton(
             "btn_whatsapp_lock",
             self.settings_buttons_layout,
@@ -202,6 +210,11 @@ class BrowserSidebar(QFrame):
             _("New conversation by the phone number")
         )
         self.btn_new_chat.setToolTip(_("New conversation"))
+        self.btn_incognito.setToolTip(_("Incognito privacy controls"))
+        self.btn_incognito.setAccessibleName(_("Incognito"))
+        self.btn_incognito.setAccessibleDescription(
+            _("Toggle or configure WAIncognito privacy options")
+        )
         self.btn_whatsapp_lock.setToolTip(
             _("Lock or configure WhatsApp Web app lock")
         )

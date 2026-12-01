@@ -49,6 +49,10 @@ PAGE_TYPES = (
         "NetworkPrivacySettingsController",
     ),
     (
+        "zapzap.features.settings.pages.incognito.controller",
+        "IncognitoSettingsController",
+    ),
+    (
         "zapzap.features.settings.pages.advanced_customizations.controller",
         "AdvancedCustomizationsSettingsController",
     ),
@@ -199,6 +203,7 @@ class SettingsLazyLoadingTest(QtTestCase):
         "System and startup",
         "Language and Download",
         "Privacy and Network",
+        "Incognito",
         "Advanced Customizations",
         "Performance experimental",
         "Report a problem",

@@ -567,6 +567,10 @@
             try {
                 new QWebChannel(qt.webChannelTransport, (channel) => {
                     this.bridge = channel.objects && channel.objects.zapZapBridge;
+                    window._zapZapBridge = this.bridge;
+                    document.dispatchEvent(
+                        new CustomEvent("zapzapBridgeReady", { detail: this.bridge })
+                    );
                     QuickAccountsController.setBridge(this.bridge);
                     this._notifyInjectionSuccess();
                 });

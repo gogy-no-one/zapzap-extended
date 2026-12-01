@@ -63,6 +63,7 @@ packages = [
   "zapzap.features.settings.pages.advanced_customizations",
   "zapzap.features.settings.pages.appearance",
   "zapzap.features.settings.pages.debugging",
+  "zapzap.features.settings.pages.incognito",
   "zapzap.features.settings.pages.language_downloads",
   "zapzap.features.settings.pages.network_privacy",
   "zapzap.features.settings.pages.notifications",
@@ -75,6 +76,7 @@ packages = [
   "zapzap.features.donation",
   "zapzap.features.downloads",
   "zapzap.features.downloads.ui",
+  "zapzap.features.incognito",
   "zapzap.features.initial_setup",
   "zapzap.features.notifications",
   "zapzap.features.permissions",
@@ -97,6 +99,11 @@ zapzap = [
   "js/*",
   "extensions/*",
   "features/browser/web/scripts/*.js",
+  "features/incognito/scripts/*.js",
+  "features/incognito/scripts/*.css",
+  "features/incognito/scripts/lib/*.js",
+  "features/incognito/scripts/parsing/*.js",
+  "features/incognito/scripts/parsing/protobuf/*.js",
   "features/notifications/*.m",
 ]
 

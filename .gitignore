@@ -141,3 +141,7 @@ dmypy.json
 .idea
 
 tb*.txt
+
+# Native WAIncognito vendor libraries
+!zapzap/features/incognito/scripts/lib/
+!zapzap/features/incognito/scripts/lib/**

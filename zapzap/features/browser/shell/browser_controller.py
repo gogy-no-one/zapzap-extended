@@ -21,7 +21,13 @@ from zapzap.assets.icons.system_icon import SystemIcon
 from zapzap.assets.icons.user_icon import UserIcon
 from zapzap.features.alerts.alert_manager import AlertManager
 from zapzap.core.config.settings.appearance import AppearanceSettings
+from zapzap.core.config.settings.incognito import (
+    IncognitoSettings,
+    incognito_settings_events,
+)
 from zapzap.core.config.settings.system import SystemSettings
+from zapzap.features.incognito.deleted_messages_dialog import DeletedMessagesDialog
+from zapzap.features.incognito.quick_panel import IncognitoQuickPanel
 from zapzap.core.environment.setup_manager import SetupManager
 from zapzap.features.tray.sys_tray_manager import SysTrayManager
 from zapzap.features.browser.shell.browser_view import BrowserView
@@ -108,6 +114,8 @@ class BrowserController(BrowserView):
         self._update_popover_close_timer.timeout.connect(
             self._update_popover.close
         )
+        self._incognito_settings = IncognitoSettings()
+        self.incognito_panel = IncognitoQuickPanel(self)
         self.account_selector = IntegratedAccountSelector(self)
         self.account_selector.account_activation_requested.connect(self.activate_account)
         self.accounts_changed.connect(self._refresh_integrated_selector)
@@ -130,6 +138,7 @@ class BrowserController(BrowserView):
             self.btn_new_account,
             self.btn_new_chat_number,
             self.btn_new_chat,
+            self.btn_incognito,
             self.btn_whatsapp_lock,
             self.btn_donations,
             self.btn_update_available,
@@ -150,6 +159,8 @@ class BrowserController(BrowserView):
         if app is not None:
             app.removeEventFilter(self)
         self._update_popover.close()
+        self.incognito_panel.close()
+        self._disconnect_incognito_events()
         self.account_selector.hide_selector()
         self.close_pages()
 
@@ -198,6 +209,18 @@ class BrowserController(BrowserView):
         self.btn_new_chat_number.clicked.connect(
             lambda: self.parent.new_chat_by_phone())
         self.btn_new_chat.clicked.connect(lambda: self.parent.new_chat())
+        self.btn_incognito.clicked.connect(self._toggle_incognito_panel)
+        self.incognito_panel.open_settings_requested.connect(
+            self._open_incognito_settings
+        )
+        self.incognito_panel.open_deleted_messages_requested.connect(
+            self._open_deleted_messages_dialog
+        )
+        incognito_settings_events.options_changed.connect(
+            self._sync_incognito_button
+        )
+        self.destroyed.connect(self._disconnect_incognito_events)
+        self._sync_incognito_button()
         self.btn_whatsapp_lock.clicked.connect(self.request_native_app_lock)
         self.btn_donations.clicked.connect(self.show_donations)
         self.btn_mute.clicked.connect(self.parent.toggle_audio_muted)
@@ -255,6 +278,48 @@ class BrowserController(BrowserView):
 
     def _cancel_update_popover_close(self):
         self._update_popover_close_timer.stop()
+
+    def _toggle_incognito_panel(self):
+        """Show or hide the Incognito quick-controls popover."""
+        self.btn_incognito.setChecked(self._incognito_settings.enabled)
+        if self.incognito_panel.isVisible():
+            self.incognito_panel.hide()
+        else:
+            self.incognito_panel.popup_for(self.btn_incognito)
+
+    def _disconnect_incognito_events(self, *_args):
+        try:
+            incognito_settings_events.options_changed.disconnect(
+                self._sync_incognito_button
+            )
+        except (TypeError, RuntimeError):
+            pass
+
+    def _sync_incognito_button(self):
+        """Reflect current Incognito mode state and active protections in sidebar."""
+        try:
+            enabled = self._incognito_settings.enabled
+            self.btn_incognito.blockSignals(True)
+            self.btn_incognito.setChecked(enabled)
+            self.btn_incognito.blockSignals(False)
+            if not enabled:
+                self.btn_incognito.setToolTip(_("Incognito Mode (Disabled)"))
+            else:
+                summary = self._incognito_settings.active_feature_summary()
+                detail = ", ".join(summary) if summary else _("Armed")
+                self.btn_incognito.setToolTip(
+                    _("Incognito Mode: {detail}").format(detail=detail)
+                )
+        except RuntimeError:
+            pass
+
+    def _open_incognito_settings(self):
+        if self.parent is not None and hasattr(self.parent, "open_incognito_settings"):
+            self.parent.open_incognito_settings()
+
+    def _open_deleted_messages_dialog(self):
+        dialog = DeletedMessagesDialog(parent=self)
+        dialog.exec()
 
     def _handle_application_state_changed(self, state):
         if state != Qt.ApplicationState.ApplicationActive:
@@ -903,6 +968,8 @@ class BrowserController(BrowserView):
         self.btn_new_chat.setIcon(SystemIcon.get_icon("new_chat", theme))
         self.btn_new_chat_number.setIcon(
             SystemIcon.get_icon("new_chat_number", theme))
+        self.btn_incognito.setIcon(
+            SystemIcon.get_icon("incognito", theme))
         self.btn_whatsapp_lock.setIcon(
             SystemIcon.get_icon("whatsapp_lock", theme))
         self.btn_donations.setIcon(

@@ -17,6 +17,12 @@ from zapzap.assets.icons.system_icon import SystemIcon
 from zapzap.core.config.settings.downloads import (
     DownloadSettings, PDFClickBehavior, download_settings_events,
 )
+from zapzap.core.config.settings.incognito import (
+    IncognitoSettings,
+    incognito_settings_events,
+)
+from zapzap.features.incognito.deleted_messages_store import DeletedMessagesStore
+from zapzap.features.incognito.incognito_manager import IncognitoManager
 from zapzap.features.browser.web.page_controller import PageController
 from zapzap.features.browser.web.popup_window import InternalWebPopup
 from zapzap.features.accounts.domain.user import (
@@ -106,6 +112,9 @@ class WebView(QWebEngineView):
         self._shutting_down = False
 
         self._web_channel_bridge = None
+        self._incognito_settings = IncognitoSettings()
+        self._incognito_working = False
+        self._incognito_options_connected = False
         self._integrated_selector_enabled = AppearanceSettings().integrated_account_selector_enabled
         self._integrated_other_unread = False
 
@@ -118,6 +127,10 @@ class WebView(QWebEngineView):
         download_settings_events.pdf_click_behavior_changed.connect(
             self._apply_pdf_click_behavior
         )
+        incognito_settings_events.options_changed.connect(
+            self._on_incognito_options_changed
+        )
+        self._incognito_options_connected = True
 
         self._reload_timer = QTimer(self)
         self._reload_timer.setSingleShot(True)
@@ -218,6 +231,36 @@ class WebView(QWebEngineView):
         crash_handler.register_profile(self.profile)
         self._inject_webrtc_shield()
         self._inject_notification_sound_guard()
+        self._install_incognito_scripts()
+
+    def _install_incognito_scripts(self) -> None:
+        """Install native WAIncognito interception and UI bridge scripts."""
+        if self.profile is None:
+            return
+        if not getattr(self, "_incognito_options_connected", False):
+            incognito_settings_events.options_changed.connect(
+                self._on_incognito_options_changed
+            )
+            self._incognito_options_connected = True
+        IncognitoManager.install_scripts(
+            self.profile,
+            self._incognito_settings.to_runtime_options(),
+        )
+
+    def _on_incognito_options_changed(self) -> None:
+        """Sync updated incognito options to the profile and active document."""
+        if self._shutting_down:
+            return
+        options = self._incognito_settings.to_runtime_options()
+        if self.profile is not None:
+            IncognitoManager.install_scripts(self.profile, options)
+        if self.whatsapp_page is not None:
+            try:
+                self.whatsapp_page.runJavaScript(
+                    IncognitoManager.build_live_update_js(options)
+                )
+            except RuntimeError:
+                pass
 
     def _inject_notification_sound_guard(self):
         """Register the script that can silence WhatsApp's message tone.
@@ -439,6 +482,52 @@ class WebView(QWebEngineView):
                     view.integrated_selector_requested.emit(
                         QRect(view.mapToGlobal(local.topLeft()), local.size())
                     )
+
+            @pyqtSlot(bool)
+            def on_incognito_status_changed(self, working: bool):
+                view = self._webview
+                if view._shutting_down:
+                    return
+                view._incognito_working = bool(working)
+                incognito_settings_events.status_changed.emit(bool(working))
+
+            @pyqtSlot(str)
+            def on_incognito_deleted_message(self, payload_json: str):
+                view = self._webview
+                if view._shutting_down:
+                    return
+                try:
+                    data = json.loads(payload_json)
+                except (TypeError, json.JSONDecodeError):
+                    return
+                if not isinstance(data, dict):
+                    return
+                message_id = str(
+                    data.get("messageId") or data.get("deletedMessageId") or ""
+                ).strip()
+                if not message_id:
+                    return
+                DeletedMessagesStore().add_record(
+                    message_id=message_id,
+                    chat_jid=str(data.get("remoteJid") or ""),
+                    sender_name=str(data.get("senderName") or ""),
+                    body=str(data.get("body") or ""),
+                    message_type=str(data.get("messageType") or data.get("type") or "chat"),
+                    timestamp=data.get("timestamp"),
+                    account_id=str(view.user.id) if view.user else "",
+                )
+
+            @pyqtSlot(str, str)
+            def on_incognito_option_changed(self, key: str, value_json: str):
+                view = self._webview
+                if view._shutting_down:
+                    return
+                try:
+                    value = json.loads(value_json)
+                except (TypeError, json.JSONDecodeError):
+                    return
+                if key == "showReadWarning":
+                    view._incognito_settings.show_read_warning = bool(value)
 
             def __init__(self, webview):
                 super().__init__()
@@ -1194,6 +1283,14 @@ class WebView(QWebEngineView):
     def _teardown_webengine(self, clear_cache: bool = False):
         """Destrói objetos Qt associados à WebEngine de forma ordenada."""
         with probe.scope("teardown", self):
+            if getattr(self, "_incognito_options_connected", False):
+                try:
+                    incognito_settings_events.options_changed.disconnect(
+                        self._on_incognito_options_changed
+                    )
+                except (TypeError, RuntimeError):
+                    pass
+                self._incognito_options_connected = False
             self.clear_download_directory()
             self._stop_timers()
             self._save_zoom_factor()

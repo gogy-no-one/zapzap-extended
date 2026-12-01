@@ -125,6 +125,7 @@ documente o que ele protege.
 | `test_custom_js_injection.py` | JavaScript customizado executado sob CSP com nonce, um arquivo por chamada, escopo global compartilhado e arquivo quebrado sem afetar os demais |
 | `test_debugging_settings_ui.py` | manutenção, relatórios, informações de runtime, cópia e feedback |
 | `test_deeplink.py` | validação de URLs WhatsApp e resistência a injeção de script |
+| `test_deleted_messages_store.py` | persistência local, deduplicação, limite e limpeza de mensagens apagadas recuperadas pelo Incognito |
 | `test_desktop_application_dbus.py` | interface `org.freedesktop.Application` e ativação D-Bus |
 | `test_dictionary_manager.py` | store próprio, migração, catálogo/cache, rede segura, downloads atômicos, importação/remoção, diálogo compartilhado, provisionamento único do idioma do sistema e ausência de dicionários nos pacotes oficiais |
 | `test_dictionary_options.py` | descoberta dinâmica, nomes amigáveis, ordenação, redimensionamento e fallback de dicionários personalizados |
@@ -138,6 +139,9 @@ documente o que ele protege.
 | `test_gpu_environment.py` | detecção multi-GPU, conectores e seleção de render node |
 | `test_browser_grid_view_ui.py` | cartões nativos da grade, avatar/nome, badge de não lidas, atualização por sinal e seleção por ID |
 | `test_http_cache_size.py` | cache em MiB, tipos de cache, política de cookies, memória JavaScript, autocura persistida e fallbacks de perfil sem WebEngine real |
+| `test_incognito_manager.py` | montagem de scripts nativos do WAIncognito sem APIs de extensão, substituição em perfil e atualização ao vivo |
+| `test_incognito_settings.py` | padrões, projeção de opções em runtime, clamp do atraso de segurança e sinais de `IncognitoSettings` |
+| `test_incognito_settings_ui.py` | página de configurações Incognito, painel rápido, diálogo de mensagens apagadas e carregamento lazy no shell |
 | `test_initial_setup_ui.py` | onboarding, som, fechamento, permissões, dicionários e persistência |
 | `test_main_window_shortcuts.py` | atalhos da janela principal, ações de menu correspondentes e descoberta do Ctrl+J |
 | `test_macos_notification_backend.py` | roteamento Qt por padrão, opt-in nativo exato, imagens, privacidade, metadados explícitos de grupo, fallback, conta/clique, watchdog, callbacks tardios, objetos Qt destruídos e falhas de fallback assíncrono |
@@ -194,6 +198,7 @@ documente o que ele protege.
 - `test_custom_js_injection.py`
 - `test_debugging_settings_ui.py`
 - `test_deeplink.py`
+- `test_deleted_messages_store.py`
 - `test_desktop_application_dbus.py`
 - `test_dictionary_manager.py`
 - `test_dictionary_options.py`
@@ -207,6 +212,9 @@ documente o que ele protege.
 - `test_global_mute.py`
 - `test_gpu_environment.py`
 - `test_http_cache_size.py`
+- `test_incognito_manager.py`
+- `test_incognito_settings.py`
+- `test_incognito_settings_ui.py`
 - `test_initial_setup_ui.py`
 - `test_macos_notification_backend.py`
 - `test_macos_notification_packaging.py`

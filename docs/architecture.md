@@ -898,6 +898,7 @@ Este bloco é verificado automaticamente contra
 - `zapzap.features.donation`
 - `zapzap.features.downloads`
 - `zapzap.features.downloads.ui`
+- `zapzap.features.incognito`
 - `zapzap.features.initial_setup`
 - `zapzap.features.notifications`
 - `zapzap.features.permissions`
@@ -909,6 +910,7 @@ Este bloco é verificado automaticamente contra
 - `zapzap.features.settings.pages.advanced_customizations`
 - `zapzap.features.settings.pages.appearance`
 - `zapzap.features.settings.pages.debugging`
+- `zapzap.features.settings.pages.incognito`
 - `zapzap.features.settings.pages.language_downloads`
 - `zapzap.features.settings.pages.network_privacy`
 - `zapzap.features.settings.pages.notifications`

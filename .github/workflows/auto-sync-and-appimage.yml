@@ -1,0 +1,140 @@
+name: Auto-Sync Upstream & Build AppImage
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    # Daily at 06:00 UTC: check rafatosta/zapzap for new commits and rebuild AppImage if updated
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      sync_upstream:
+        description: "Sync with upstream rafatosta/zapzap before building"
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+  group: auto-sync-appimage-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  sync-upstream:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.sync.outputs.should_build }}
+      synced: ${{ steps.sync.outputs.synced }}
+      head_sha: ${{ steps.sync.outputs.head_sha }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Sync with upstream rafatosta/zapzap
+        id: sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_UPSTREAM: ${{ github.event_name == 'schedule' || inputs.sync_upstream }}
+        run: |
+          set -euo pipefail
+          if [ "${SYNC_UPSTREAM}" != "true" ]; then
+            echo "synced=false" >> "$GITHUB_OUTPUT"
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+            echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git remote add upstream https://github.com/rafatosta/zapzap.git || \
+            git remote set-url upstream https://github.com/rafatosta/zapzap.git
+          git fetch upstream main
+
+          AHEAD_COUNT=$(git rev-list HEAD..upstream/main --count)
+          echo "Upstream commits ahead of main: ${AHEAD_COUNT}"
+
+          if [ "${AHEAD_COUNT}" -eq 0 ]; then
+            echo "Already up to date with rafatosta/zapzap."
+            echo "synced=false" >> "$GITHUB_OUTPUT"
+            if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+              echo "should_build=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "should_build=false" >> "$GITHUB_OUTPUT"
+            fi
+            echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if git merge --no-edit upstream/main; then
+            git push origin HEAD:main
+            echo "Merged ${AHEAD_COUNT} upstream commit(s) and pushed main."
+            echo "synced=true" >> "$GITHUB_OUTPUT"
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+            echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          else
+            git merge --abort || true
+            CONFLICT_TITLE="Upstream sync conflict with rafatosta/zapzap"
+            UPSTREAM_SHA="$(git rev-parse --short upstream/main)"
+            BODY="Automated daily merge from \`rafatosta/zapzap@main\` (${UPSTREAM_SHA}) hit a merge conflict on \`$(date -u +%Y-%m-%dT%H:%M:%SZ)\`. Please merge manually and push to \`main\`."
+            EXISTING=$(gh issue list --state open --search "${CONFLICT_TITLE} in:title" --json number --jq '.[0].number // empty')
+            if [ -n "${EXISTING}" ]; then
+              gh issue comment "${EXISTING}" --body "${BODY}"
+            else
+              gh issue create --title "${CONFLICT_TITLE}" --body "${BODY}"
+            fi
+            echo "synced=false" >> "$GITHUB_OUTPUT"
+            echo "should_build=false" >> "$GITHUB_OUTPUT"
+            echo "head_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+  prepare-latest-release:
+    needs: [sync-upstream]
+    if: always() && !cancelled() && (github.event_name == 'push' || needs.sync-upstream.outputs.should_build == 'true')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Update latest release tag and prune stale AppImage assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          SHORT_SHA="$(git rev-parse --short HEAD)"
+          VERSION="$(python3 -c 'import zapzap; print(zapzap.__version__)')"
+          NOTES="Automated AppImage build of ZapZap Extended (${VERSION}, commit \`${SHORT_SHA}\`) with native WAIncognito integration."
+
+          git tag -f latest HEAD
+          git push -f origin refs/tags/latest
+
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest --title "Latest (${VERSION})" --notes "${NOTES}" --latest
+            ASSETS=$(gh release view latest --json assets --jq '.assets[].name | select(endswith(".AppImage") or endswith(".zsync"))')
+            for asset in $ASSETS; do
+              gh release delete-asset latest "$asset" --yes || true
+            done
+          else
+            gh release create latest --title "Latest (${VERSION})" --notes "${NOTES}" --latest
+          fi
+
+  build-appimage:
+    needs: [prepare-latest-release]
+    uses: ./.github/workflows/build-appimage.yml
+    with:
+      release_upload: true
+      release_tag: latest

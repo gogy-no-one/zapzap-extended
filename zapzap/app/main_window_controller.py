@@ -902,6 +902,11 @@ class MainWindowController(MainWindowView):
         self.open_settings()
         return self.app_settings.open_language_downloads()
 
+    def open_incognito_settings(self):
+        """Open Settings directly on the Incognito privacy page."""
+        self.open_settings()
+        return self.app_settings.open_incognito()
+
     # === Eventos externos ===
     def xdgOpenChat(self, url):
         """Open chat by clicking on a notification"""

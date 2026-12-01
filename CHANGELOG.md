@@ -15,6 +15,18 @@ releases and the AppStream metadata.
 
 ### Added
 
+- Integrate WAIncognito natively into ZapZap (`zapzap.core.config.settings.incognito`,
+  `zapzap.features.incognito`, and `zapzap.features.settings.pages.incognito`).
+  Adds a native WebSocket/protobuf interception engine injected at
+  `DocumentCreation` and bridged via `QWebChannel`, supporting read-receipt
+  blocking, safety delay, auto-receipt on reply, hiding online/Last Seen and
+  typing indicators, restoring deleted and view-once messages with a persistent
+  local history dialog (`DeletedMessagesStore` / `DeletedMessagesDialog`),
+  sender device type badges, status downloading, a sidebar quick-control
+  popover (`IncognitoQuickPanel`), and a dedicated Incognito settings page.
+- Add `.github/workflows/auto-sync-and-appimage.yml` to automatically sync with
+  upstream `rafatosta/zapzap` daily (or manually), update the `latest` release,
+  and publish fresh AppImage + zsync artifacts on every `main` update.
 - Respect the system Do Not Disturb status for WhatsApp Web's message tone
   (#896, #624). A new QtDBus monitor follows the notification server's
   `Inhibited` property (KDE Plasma) and the portal show-banners setting
@@ -30,6 +42,11 @@ releases and the AppStream metadata.
 
 ### Fixed
 
+- Guard `WebView._teardown_webengine()` and `BrowserController._sync_incognito_button()`
+  against missing attributes or torn-down Qt objects, fix the `onDropdownOpened`
+  chat reference and `chatstate` node-content guard in the injected Incognito
+  scripts, and preserve early interception status across late `QWebChannel`
+  attachment.
 - Prevent QtWebEngine `SIGABRT` (`Single mode supports only single profile.`)
   when Single Process mode (`performance/single_process` or `--single-process`)
   is active. Cap the effective account limit to 1 in Single Process mode,

@@ -1,0 +1,250 @@
+/* Native ZapZap WAIncognito styles (theme-aware, zero extension URLs) */
+
+@keyframes zapzapIncognitoFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes zapzapIncognitoBlink {
+  0% { background-color: rgba(9, 210, 97, 0.3); }
+  50% { background-color: rgba(9, 210, 97, 1.0); }
+  100% { background-color: rgba(9, 210, 97, 0.3); }
+}
+
+.blocked-color {
+  background-color: rgba(235, 87, 87, 0.38) !important;
+}
+
+.unread-count.blinking,
+.blinking {
+  animation: zapzapIncognitoBlink 0.7s infinite ease-in-out;
+}
+
+.device-type-image {
+  animation: zapzapIncognitoFadeIn 0.25s ease-out;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  margin-top: 7px;
+  position: absolute;
+  left: 35px;
+  right: 35px;
+  color: var(--business-name-title, var(--secondary, #667781));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.device-type-image svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.below-profile-picture {
+  top: 28px;
+  width: 10px;
+  height: 10px;
+}
+
+.incognito-message {
+  position: relative;
+  font-size: 12px;
+  transform-origin: left top 0px;
+  text-transform: none !important;
+  padding: 6px 5%;
+  margin-bottom: 12px;
+  color: var(--primary, inherit);
+}
+
+.incognito-message.middle {
+  margin-bottom: 12px;
+  margin-top: 12px;
+}
+
+.incognito-cancel-button {
+  display: inline-flex;
+  cursor: pointer;
+  margin-left: 10px;
+  box-sizing: border-box;
+  height: 20px;
+  min-width: 24px;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(217, 68, 68, 0.75);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: normal;
+  vertical-align: middle;
+  padding: 0 8px;
+  border-radius: 10px;
+}
+
+.incognito-cancel-button:hover {
+  background-color: rgba(217, 68, 68, 1.0);
+}
+
+.incognito-send-button {
+  display: inline-flex;
+  cursor: pointer;
+  margin-left: 10px;
+  box-sizing: border-box;
+  height: 22px;
+  min-width: 30px;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 168, 132, 0.75);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: normal;
+  vertical-align: middle;
+  padding: 0 8px;
+  border-radius: 11px;
+}
+
+.incognito-send-button:hover {
+  background-color: rgba(0, 168, 132, 1.0);
+}
+
+[deleted-message="true"] {
+  background-color: rgba(158, 70, 70, 0.88) !important;
+  --incoming-background: rgba(158, 70, 70, 0.88);
+  --incoming-background-rgb: 158, 70, 70;
+  --incoming-background-deeper: rgba(138, 56, 56, 0.92);
+  --incoming-background-deeper-rgb: 138, 56, 56;
+  --outgoing-background: rgba(158, 70, 70, 0.88);
+  --outgoing-background-rgb: 158, 70, 70;
+  --outgoing-background-deeper: rgba(138, 56, 56, 0.92);
+  --outgoing-background-deeper-rgb: 138, 56, 56;
+}
+
+[deleted-message="true"] .copyable-text {
+  color: rgba(241, 241, 242, 0.96);
+}
+
+.deleted-message-indicator {
+  font-style: italic;
+  font-size: 11px;
+  opacity: 0.85;
+  margin-left: 4px;
+}
+
+.download-button-incognito {
+  position: absolute;
+  bottom: 80px;
+  right: 0;
+  width: 50px;
+  height: 50px;
+  margin: 10px;
+  padding: 6px;
+  background-color: rgba(30, 35, 38, 0.55);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: normal;
+  vertical-align: top;
+  border-radius: 12px;
+  cursor: pointer;
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.download-button-incognito:hover {
+  background-color: rgba(0, 168, 132, 0.85);
+}
+
+.download-button-incognito img {
+  width: 100%;
+  height: 100%;
+}
+
+#status-download-fail-button {
+  width: 130px;
+  height: auto;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.incognito-view-once-learn-more {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.zapzap-incognito-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 20, 26, 0.55);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zapzap-incognito-modal {
+  background: var(--dropdown-background, #233138);
+  color: var(--primary, #e9edef);
+  border: 1px solid rgba(134, 150, 160, 0.25);
+  border-radius: 12px;
+  padding: 20px 24px;
+  max-width: 440px;
+  width: 90%;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.zapzap-incognito-modal h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.zapzap-incognito-modal p {
+  margin: 0 0 14px;
+  opacity: 0.9;
+}
+
+.zapzap-incognito-modal label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+
+.zapzap-incognito-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.zapzap-incognito-modal button {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.zapzap-incognito-btn-cancel {
+  background: rgba(134, 150, 160, 0.22);
+  color: inherit;
+}
+
+.zapzap-incognito-btn-confirm {
+  background: #00a884;
+  color: #ffffff;
+}

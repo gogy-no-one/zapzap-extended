@@ -632,6 +632,7 @@ Formatos mantidos:
 Workflows mantidos:
 
 <!-- structure-check:workflows:start -->
+- `auto-sync-and-appimage.yml`
 - `build-appimage.yml`
 - `build-copr.yml`
 - `build-deb.yml`

@@ -99,6 +99,7 @@ class SettingsController(SettingsView):
     """Coordinates lazy settings navigation and shell actions."""
 
     DEFAULT_PAGE_ID = "accounts"
+    INCOGNITO_PAGE_ID = "incognito"
     LANGUAGE_DOWNLOADS_PAGE_ID = "language_downloads"
     ABOUT_PAGE_ID = "about"
 
@@ -160,6 +161,12 @@ class SettingsController(SettingsView):
                 _("Privacy and Network"),
                 "zapzap.features.settings.pages.network_privacy.controller",
                 "NetworkPrivacySettingsController",
+            ),
+            SettingsPageDescriptor(
+                self.INCOGNITO_PAGE_ID,
+                _("Incognito"),
+                "zapzap.features.settings.pages.incognito.controller",
+                "IncognitoSettingsController",
             ),
             SettingsPageDescriptor(
                 "advanced_customizations",
@@ -291,6 +298,10 @@ class SettingsController(SettingsView):
     def open_about(self):
         """Abre a página Ajuda."""
         return self.open_page_id(self.ABOUT_PAGE_ID)
+
+    def open_incognito(self):
+        """Open the native WAIncognito settings page."""
+        return self.open_page_id(self.INCOGNITO_PAGE_ID)
 
     def open_page_type(self, page_type):
         """Create and select a registered page by its public controller type."""
