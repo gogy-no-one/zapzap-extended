@@ -134,7 +134,9 @@ jobs:
 
   build-appimage:
     needs: [prepare-latest-release]
+    if: ${{ always() && !cancelled() && needs.prepare-latest-release.result == 'success' }}
     uses: ./.github/workflows/build-appimage.yml
     with:
       release_upload: true
       release_tag: latest
+    secrets: inherit
