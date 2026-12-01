@@ -1,3 +1,14 @@
+# ZapZap Extended (Native WAIncognito)
+
+**ZapZap Extended** ([`gogy-no-one/zapzap-extended`](https://github.com/gogy-no-one/zapzap-extended)) is a community fork of [ZapZap](https://github.com/rafatosta/zapzap) that integrates [WAIncognito](https://github.com/tomer8007/whatsapp-web-incognito) features directly into Qt WebEngine, `QWebChannel`, the browser sidebar, and ZapZap Settings—no Chrome extension wrapper required.
+
+> **AI Disclosure:** The native WAIncognito integration, PyQt6 UI controls (`IncognitoQuickPanel`, `DeletedMessagesDialog`, and the `Incognito` settings page), bug fixes, and automated AppImage/upstream-sync GitHub Actions workflow in this fork were created with AI assistance.
+
+- **Auto-updating AppImage downloads:** [Latest GitHub Release](https://github.com/gogy-no-one/zapzap-extended/releases/latest) (`x86_64` and `aarch64`, with `.zsync` delta update support)
+- **Credits:** Built on top of [rafatosta/zapzap](https://github.com/rafatosta/zapzap) and all of its upstream contributors, plus [tomer8007/whatsapp-web-incognito](https://github.com/tomer8007/whatsapp-web-incognito), licensed under GPL-3.0-or-later.
+
+---
+
 # [ZapZap](https://rtosta.com/zapzap/) – WhatsApp Web Desktop Client
 
 ZapZap is an unofficial WhatsApp Web desktop client built with Python, PyQt6 and QtWebEngine. It wraps `https://web.whatsapp.com/` in a desktop application and adds native integration for accounts, notifications, tray behavior, theming and packaging.

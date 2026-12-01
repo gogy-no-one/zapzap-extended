@@ -116,15 +116,15 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           SHORT_SHA="$(git rev-parse --short HEAD)"
-          VERSION="$(python3 -c 'import zapzap; print(zapzap.__version__)')"
-          NOTES="Automated AppImage build of ZapZap Extended (${VERSION}, commit \`${SHORT_SHA}\`) with native WAIncognito integration."
+          VERSION="$(python3 -c 'import ast, pathlib; tree=ast.parse(pathlib.Path("zapzap/__init__.py").read_text()); print(next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "__version__" for t in n.targets)))')"
+          NOTES="Automated AppImage build of ZapZap Extended (${VERSION}, commit \`${SHORT_SHA}\`), an AI-assisted fork of rafatosta/zapzap with native WAIncognito integration."
 
           git tag -f latest HEAD
           git push -f origin refs/tags/latest
 
           if gh release view latest >/dev/null 2>&1; then
             gh release edit latest --title "Latest (${VERSION})" --notes "${NOTES}" --latest
-            ASSETS=$(gh release view latest --json assets --jq '.assets[].name | select(endswith(".AppImage") or endswith(".zsync"))')
+            ASSETS=$(gh release view latest --json assets --jq '.assets[].name | select(endswith(".AppImage") or endswith(".zsync"))' || true)
             for asset in $ASSETS; do
               gh release delete-asset latest "$asset" --yes || true
             done

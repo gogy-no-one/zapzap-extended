@@ -27,6 +27,9 @@ releases and the AppStream metadata.
 - Add `.github/workflows/auto-sync-and-appimage.yml` to automatically sync with
   upstream `rafatosta/zapzap` daily (or manually), update the `latest` release,
   and publish fresh AppImage + zsync artifacts on every `main` update.
+- Add a ZapZap Extended overview and AI-assisted development disclosure to
+  `README.md`, linking to the auto-updating AppImage releases and crediting
+  upstream ZapZap contributors and WAIncognito.
 - Respect the system Do Not Disturb status for WhatsApp Web's message tone
   (#896, #624). A new QtDBus monitor follows the notification server's
   `Inhibited` property (KDE Plasma) and the portal show-banners setting
@@ -42,6 +45,9 @@ releases and the AppStream metadata.
 
 ### Fixed
 
+- Parse `zapzap.__version__` via `ast` in `.github/workflows/auto-sync-and-appimage.yml`
+  (`prepare-latest-release`) so the release tag step on `ubuntu-latest` does not
+  require importing `PyQt6`.
 - Guard `WebView._teardown_webengine()` and `BrowserController._sync_incognito_button()`
   against missing attributes or torn-down Qt objects, fix the `onDropdownOpened`
   chat reference and `chatstate` node-content guard in the injected Incognito
